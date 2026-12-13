@@ -12,7 +12,7 @@ app = FastAPI(title="SecureBox API", version="0.4.0")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=["https://skiddo06.github.io"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
