@@ -32,12 +32,23 @@ const FLOW_STEPS = [
   },
 ];
 
+const resolveVideoUrl = (rawPath) => {
+  const trimmed = rawPath.trim();
+  if (!trimmed) return "";
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  const base = import.meta.env.BASE_URL || "/";
+  const normalizedBase = base.endsWith("/") ? base : `${base}/`;
+  return `${normalizedBase}${trimmed.replace(/^\/+/, "")}`;
+};
+
+const DEFAULT_VIDEO_PATH = resolveVideoUrl("how-it-works.mp4");
+
 function HowItWorks() {
   const [mode, setMode] = useState("animation");
   const [stepIndex, setStepIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
-  const [videoSrc, setVideoSrc] = useState("/how-it-works.mp4");
-  const [urlInput, setUrlInput] = useState("/how-it-works.mp4");
+  const [videoSrc, setVideoSrc] = useState(DEFAULT_VIDEO_PATH);
+  const [urlInput, setUrlInput] = useState(DEFAULT_VIDEO_PATH);
   const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
@@ -54,10 +65,11 @@ function HowItWorks() {
 
   const handleApplyUrl = (e) => {
     e.preventDefault();
-    const cleaned = urlInput.trim();
-    if (!cleaned) return;
+    const resolved = resolveVideoUrl(urlInput);
+    if (!resolved) return;
     setLoadError(false);
-    setVideoSrc(cleaned);
+    setVideoSrc(resolved);
+    setUrlInput(resolved);
     setMode("video");
   };
 
@@ -213,7 +225,7 @@ function HowItWorks() {
                     className="text-input"
                     value={urlInput}
                     onChange={(e) => setUrlInput(e.target.value)}
-                    placeholder="/how-it-works.mp4 or https://www.youtube.com/embed/..."
+                    placeholder="how-it-works.mp4 or https://www.youtube.com/embed/..."
                   />
                   <button type="submit" className="secondary-btn">
                     <Link2 size={16} />
